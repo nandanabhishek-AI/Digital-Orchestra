@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Orchestra - Arpeggio Player</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 Digital Orchestra</h1>
+            <p class="subtitle">Each instrument plays a unique arpeggio at 120 BPM</p>
+            <p class="subtitle" style="font-size: 0.9em; margin-top: 5px;">Change instruments or patterns while playing to switch arpeggios!</p>
+        </header>
+        
+        <main>
+            <div class="instrument-selector">
+                <label for="instrument">Select Instrument:</label>
+                <select id="instrument">
+                    <optgroup label="String Instruments">
+                        <option value="piano">Piano</option>
+                        <option value="guitar">Guitar</option>
+                        <option value="violin">Violin</option>
+                        <option value="cello">Cello</option>
+                    </optgroup>
+                    <optgroup label="Orchestral Strings">
+                        <option value="viola">Viola</option>
+                        <option value="double-bass">Double Bass</option>
+                        <option value="string-ensemble">String Ensemble</option>
+                    </optgroup>
+                    <optgroup label="Pad Instruments">
+                        <option value="warm-pad">Warm Pad</option>
+                        <option value="bright-pad">Bright Pad</option>
+                        <option value="atmospheric-pad">Atmospheric Pad</option>
+                        <option value="synth-pad">Synth Pad</option>
+                    </optgroup>
+                    <optgroup label="Percussion Instruments">
+                        <option value="marimba">Marimba</option>
+                        <option value="xylophone">Xylophone</option>
+                        <option value="vibraphone">Vibraphone</option>
+                        <option value="steel-drum">Steel Drum</option>
+                    </optgroup>
+                    <optgroup label="Rock Drums">
+                        <option value="kick-drum">Kick Drum</option>
+                        <option value="snare-drum">Snare Drum</option>
+                        <option value="hi-hat">Hi-Hat</option>
+                        <option value="crash-cymbal">Crash Cymbal</option>
+                        <option value="ride-cymbal">Ride Cymbal</option>
+                        <option value="tom-tom">Tom-Tom</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="volume-control">
+                <label for="volumeSlider">Volume:</label>
+                <div class="volume-slider-container">
+                    <input type="range" id="volumeSlider" min="0" max="100" value="75" class="volume-slider">
+                    <span id="volumeValue" class="volume-value">75%</span>
+                </div>
+            </div>
+            
+            <div class="pattern-selector">
+                <label>Arpeggio Pattern:</label>
+                <div id="patternButtons" class="pattern-buttons">
+                    <!-- Buttons will be generated dynamically -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button id="playBtn" class="play-button">
+                    <span class="play-icon">▶</span>
+                    Play Arpeggio
+                </button>
+                <button id="stopBtn" class="stop-button" disabled>
+                    <span class="stop-icon">⏹</span>
+                    Stop
+                </button>
+            </div>
+            
+            <div class="metronome-control">
+                <button id="metronomeBtn" class="metronome-button">
+                    <span class="metronome-icon">♫</span>
+                    <span id="metronomeText">Metronome: OFF</span>
+                </button>
+            </div>
+            
+            <div class="info">
+                <p id="arpeggioName"><strong>Select an instrument to see its arpeggio</strong></p>
+                <p id="arpeggioNotes"></p>
+                <p>Tempo: 120 BPM</p>
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/tone@14.7.77/build/Tone.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
+
