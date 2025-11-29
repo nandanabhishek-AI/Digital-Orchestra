@@ -551,26 +551,6 @@ function getSyncedTime() {
     return Date.now() + serverTimeOffset;
 }
 
-// Calculate the next beat boundary time for synchronization
-async function getNextBeatBoundary() {
-    // Ensure time is synchronized
-    await syncWithServerTime();
-    
-    // Calculate when to start based on synchronized time
-    // Align to the next beat boundary (every 0.5 seconds at 120 BPM)
-    const beatInterval = 60 / 120; // 0.5 seconds per beat
-    const syncedTime = getSyncedTime();
-    const timeSinceEpoch = syncedTime / 1000; // Convert to seconds
-    const nextBeatTime = Math.ceil(timeSinceEpoch / beatInterval) * beatInterval;
-    const delayUntilNextBeat = (nextBeatTime - timeSinceEpoch) * 1000; // Convert back to ms
-    
-    // Return both the delay and the Tone.js start time
-    return {
-        delayMs: delayUntilNextBeat,
-        startTime: Tone.now() + (delayUntilNextBeat / 1000)
-    };
-}
-
 // Start periodic time synchronization
 function startTimeSync() {
     // Sync immediately
@@ -742,15 +722,12 @@ async function playArpeggio(instrumentName, changeWhilePlaying = false) {
         console.error('Test sound failed:', error);
     }
     
-    // Get the next beat boundary for synchronization
-    const beatBoundary = await getNextBeatBoundary();
-    
     // Handle Transport start/restart
     if (changeWhilePlaying) {
-        // If changing while playing, align to the next beat boundary
-        // Transport is already running
-        sequence.start(beatBoundary.startTime);
-        console.log(`New sequence started at beat boundary (in ${beatBoundary.delayMs.toFixed(0)}ms)`);
+        // If changing while playing, just start the new sequence
+        // Transport is already running (or will be started by metronome)
+        sequence.start(0);
+        console.log('New sequence started while playing');
         
         // Ensure Transport is running
         if (Tone.Transport.state !== 'started') {
@@ -763,12 +740,13 @@ async function playArpeggio(instrumentName, changeWhilePlaying = false) {
         }
         Tone.Transport.cancel();
         
-        // Start Transport first
-        Tone.Transport.start();
-        
-        // Start the sequence at the next beat boundary to sync with metronome
-        sequence.start(beatBoundary.startTime);
-        console.log(`Sequence started at beat boundary (in ${beatBoundary.delayMs.toFixed(0)}ms)`);
+        // Small delay to ensure everything is ready
+        setTimeout(() => {
+            // Start the sequence first, then transport
+            sequence.start(0);
+            Tone.Transport.start();
+            console.log('Sequence and Transport started');
+        }, 50);
     }
     
     // If metronome is enabled, make sure it's running with the arpeggio
@@ -835,13 +813,21 @@ async function startMetronome() {
         return; // Already running
     }
     
+    // Ensure time is synchronized
+    await syncWithServerTime();
+    
     // Set BPM to 120
     Tone.Transport.bpm.value = 120;
     
-    // Get the next beat boundary for synchronization
-    const beatBoundary = await getNextBeatBoundary();
+    // Calculate when to start based on synchronized time
+    // Align to the next beat boundary (every 0.5 seconds at 120 BPM)
+    const beatInterval = 60 / 120; // 0.5 seconds per beat
+    const syncedTime = getSyncedTime();
+    const timeSinceEpoch = syncedTime / 1000; // Convert to seconds
+    const nextBeatTime = Math.ceil(timeSinceEpoch / beatInterval) * beatInterval;
+    const delayUntilNextBeat = (nextBeatTime - timeSinceEpoch) * 1000; // Convert back to ms
     
-    console.log(`Syncing metronome. Starting in ${beatBoundary.delayMs.toFixed(0)}ms`);
+    console.log(`Syncing metronome. Starting in ${delayUntilNextBeat}ms`);
     
     // Create metronome click synth
     const metronomeClick = createMetronomeClick();
@@ -860,11 +846,13 @@ async function startMetronome() {
     }
     
     // Schedule the sequence to start at the next beat boundary
-    metronomeSequence.start(beatBoundary.startTime);
+    // Convert delay to Tone.js time format
+    const startTime = Tone.now() + (delayUntilNextBeat / 1000);
+    metronomeSequence.start(startTime);
     
     // Store the click synth for cleanup
     metronomeSequence.clickSynth = metronomeClick;
-    metronomeSequence.startTime = beatBoundary.startTime;
+    metronomeSequence.startTime = startTime;
     
     metronomeEnabled = true;
     updateMetronomeUI();
